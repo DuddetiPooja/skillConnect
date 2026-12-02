@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recruiter Dashboard | SkillConnect</title>
+  <link rel="stylesheet" href="{% static 'css/recruiter_dashboard.css' %}">
+</head>
+<body>
+
+<!-- ================= TOP NAV BAR ================= -->
+<div class="mac-topbar">
+
+  <div class="nav-left">
+    <div class="mac-buttons">
+      <span class="red"></span>
+      <span class="yellow"></span>
+      <span class="green"></span>
+    </div>
+    <span class="brand">SkillConnect</span>
+    <span class="role">Recruiter</span>
+  </div>
+
+  <!-- PROFILE SYNC -->
+  <div class="nav-actions">
+
+    <a href="{% url 'home' %}" class="nav-btn">Home</a>
+
+    <a href="{% url 'accounts:profile' %}" class="profile-mini">
+      {% if request.user.profile_image %}
+        <img src="{{ request.user.profile_image.url }}" alt="Profile">
+      {% else %}
+        <span>{{ request.user.username|slice:":1"|upper }}</span>
+      {% endif %}
+      <b>{{ request.user.username }}</b>
+    </a>
+
+    <a href="{% url 'accounts:logout' %}" class="nav-btn logout">Logout</a>
+
+  </div>
+</div>
+<!-- =============================================== -->
+
+<div class="rd-page">
+
+  <div class="rd-header">
+    <h2>Recruiter Dashboard</h2>
+    <p>Manage jobs and applicants</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="rd-stats">
+    <div class="rd-stat-card">
+      <h3>{{ posted_jobs }}</h3>
+      <p>Posted Jobs</p>
+    </div>
+    <div class="rd-stat-card">
+      <h3>{{ total_applications }}</h3>
+      <p>Applications</p>
+    </div>
+    <div class="rd-stat-card">
+      <h3>{{ shortlisted }}</h3>
+      <p>Shortlisted</p>
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <div style="margin-bottom:18px;">
+    <a href="?status=all" class="nav-btn">All</a>
+    <a href="?status=applied" class="nav-btn">Applied</a>
+    <a href="?status=under_review" class="nav-btn">Shortlisted</a>
+    <a href="?status=accepted" class="nav-btn">Accepted</a>
+    <a href="?status=rejected" class="nav-btn">Rejected</a>
+  </div>
+
+  <!-- APPLICATIONS -->
+  <div class="rd-section">
+    <h3>Applications</h3>
+
+    {% for app in applications %}
+      <div class="rd-job-card">
+        <div>
+          <h4>{{ app.freelancer.username }}</h4>
+          <p>{{ app.job.title }}</p>
+        </div>
+
+        <div>
+          {% if app.status == "applied" %}
+            <a href="{% url 'jobs:update_application_status' app.id 'under_review' %}">Shortlist</a>
+            |
+            <a href="{% url 'jobs:update_application_status' app.id 'rejected' %}">Reject</a>
+          {% elif app.status == "under_review" %}
+            <a href="{% url 'jobs:update_application_status' app.id 'accepted' %}">Accept</a>
+            |
+            <a href="{% url 'jobs:update_application_status' app.id 'rejected' %}">Reject</a>
+          {% else %}
+            <span class="active">{{ app.get_status_display }}</span>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <p>No applications found.</p>
+    {% endfor %}
+  </div>
+
+  <!-- ACTION -->
+  <div class="rd-action">
+    <a href="{% url 'jobs:job_create' %}">
+      <button>＋ Post New Job</button>
+    </a>
+  </div>
+
+</div>
+</body>
+</html>

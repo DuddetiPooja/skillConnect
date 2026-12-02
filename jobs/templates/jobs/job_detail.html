@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ job.title }} | SkillConnect</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+        }
+
+        /* Navbar */
+        nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            position: sticky;
+            top: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        nav .logo { font-size: 22px; font-weight: 700; }
+        nav a { color: white; text-decoration: none; font-weight: 500; }
+
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        h1 { font-size: 32px; margin-bottom: 10px; color: #333; }
+        .posted { font-size: 14px; color: #777; margin-bottom: 25px; }
+
+        .details { margin-bottom: 15px; color:#444;font-size:15px; }
+        .details strong { color:#222;font-weight:600; }
+
+        .section-title { margin-top:30px;font-size:22px;font-weight:700;color:#333; }
+        .description {
+            background:#f9f9ff;padding:18px;border-radius:10px;
+            font-size:15px;line-height:1.6;margin-top:8px;
+        }
+
+        .skills-box {
+            margin-top: 20px;
+            background:#eef0ff;
+            border-left:4px solid #667eea;
+            padding:15px;border-radius:8px;
+            font-size:15px;color:#444;
+        }
+
+        .apply-btn {
+            display:inline-block;margin-top:25px;
+            background:#667eea;color:white;
+            padding:12px 25px;border-radius:6px;
+            text-decoration:none;font-weight:600;
+            transition:.3s;
+        }
+        .apply-btn:hover { background:#5569d6; transform:translateY(-2px); }
+
+        .alert-msg {
+            margin-top:30px;padding:15px;border-radius:8px;
+            background:#f5edff;color:#5b30b7;font-weight:600;text-align:center;
+        }
+
+        footer {
+            margin-top:60px;background:#333;color:white;text-align:center;padding:15px;
+            font-size:14px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">⚡ SkillConnect</div>
+        <a href="{% url 'jobs:job_list' %}">Back to Jobs</a>
+    </nav>
+
+    <div class="container">
+
+        <h1>{{ job.title }}</h1>
+        <p class="posted">Posted by <strong>{{ job.recruiter }}</strong></p>
+
+        <p class="details"><strong>Experience:</strong> {{ job.get_experience_level_display }}</p>
+        <p class="details"><strong>Pay:</strong> ₹ {{ job.pay_per_hour }} / hour</p>
+
+        <h3 class="section-title">Job Description</h3>
+        <div class="description">{{ job.description|linebreaks }}</div>
+
+        <div class="skills-box"><strong>Skills Required:</strong> {{ job.skills }}</div>
+
+        {% if user.is_authenticated %}
+
+            {# Recruiter who posted the job #}
+            {% if user.user_type == "recruiter" and user == job.recruiter %}
+                <div class="alert-msg">You posted this job.</div>
+
+            {# Recruiter but not job owner #}
+            {% elif user.user_type == "recruiter" %}
+                <div class="alert-msg">Recruiters cannot apply to jobs.</div>
+
+            {# Freelancer can apply #}
+            {% elif user.user_type == "freelancer" %}
+                <a href="{% url 'jobs:apply_job' job.pk %}" class="apply-btn">Apply Now</a>
+            {% endif %}
+
+        {% else %}
+            <a href="{% url 'login' %}" class="apply-btn">Login to Apply</a>
+        {% endif %}
+
+    </div>
+
+    <footer>© 2025 SkillConnect. All rights reserved.</footer>
+
+</body>
+</html>

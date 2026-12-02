@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SkillConnect | Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+</head>
+<body>
+
+  <div class="home">
+
+    <!-- VIDEO BACKGROUND -->
+    <video autoplay muted loop class="video-bg">
+      <source src="{% static 'videos/hero.mp4' %}" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <h2 class="logo">SkillConnect</h2>
+      <button class="ai-btn" onclick="openChat()">AI Assistant</button>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <h1>
+        Find Top <span>Freelancers</span><br />
+        Or Your Next Job
+      </h1>
+
+      <p>
+        Connect, hire, and grow with AI-powered talent matching.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="/login/">Get Started</a>
+        <a href="/register/" class="outline">Join Now</a>
+      </div>
+    </section>
+
+    <!-- CHATBOT -->
+    <div id="chatbot" class="chatbot">
+      <div class="chat-header">
+        SkillConnect AI
+        <span onclick="closeChat()">✖</span>
+      </div>
+      <div class="chat-body">
+        <p>Hi 👋 I'm SkillConnect AI. How can I help you today?</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function openChat() {
+      document.getElementById("chatbot").style.display = "block";
+    }
+    function closeChat() {
+      document.getElementById("chatbot").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>

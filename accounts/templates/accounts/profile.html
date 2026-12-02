@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ user.username }} | Profile</title>
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="top-nav">
+    <div class="logo">⚡ SkillConnect</div>
+
+    <ul class="nav-links">
+        <li><a href="{% url 'home' %}">Home</a></li>
+
+        {% if user.user_type == 'recruiter' %}
+        <li><a href="{% url 'jobs:recruiter_dashboard' %}">Dashboard</a></li>
+        {% else %}
+        <li><a href="{% url 'jobs:freelancer_dashboard' %}">Dashboard</a></li>
+        {% endif %}
+
+        <li><a href="{% url 'accounts:profile' %}" class="active">Profile</a></li>
+        <li><a href="{% url 'accounts:logout' %}" class="logout">Logout</a></li>
+    </ul>
+</nav>
+<!-- ========================================= -->
+
+<div class="profile-wrapper">
+
+    <div class="profile-card">
+
+        <!-- PROFILE IMAGE -->
+        <div class="profile-img">
+            {% if user.profile_image %}
+                <img src="{{ user.profile_image.url }}" alt="Profile">
+            {% else %}
+                <span>{{ user.username|slice:":1"|upper }}</span>
+            {% endif %}
+        </div>
+
+        <h2>{{ user.first_name }} {{ user.last_name }}</h2>
+        <p class="email">{{ user.email }}</p>
+
+        <div class="info">
+            {% if user.bio %}
+                <p><strong>Bio:</strong> {{ user.bio }}</p>
+            {% endif %}
+            {% if user.location %}
+                <p><strong>Location:</strong> {{ user.location }}</p>
+            {% endif %}
+            {% if user.phone_number %}
+                <p><strong>Phone:</strong> {{ user.phone_number }}</p>
+            {% endif %}
+            {% if user.skills %}
+                <p><strong>Skills:</strong> {{ user.skills }}</p>
+            {% endif %}
+        </div>
+
+        <a class="edit-btn" href="{% url 'accounts:edit_profile' %}">Edit Profile</a>
+
+    </div>
+</div>
+
+</body>
+</html>

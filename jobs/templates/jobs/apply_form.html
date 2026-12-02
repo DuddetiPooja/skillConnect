@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Apply for {{ job.title }} | SkillConnect</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+        }
+
+        /* Navbar */
+        nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 40px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            color:white;
+            position:sticky;
+            top:0;
+            box-shadow:0 2px 10px rgba(0,0,0,0.3);
+        }
+        nav .logo { font-size:22px; font-weight:700; }
+        nav a { color:white; font-weight:500; text-decoration:none; }
+
+        /* Box */
+        .box {
+            max-width:500px;
+            margin:60px auto;
+            background:white;
+            padding:30px;
+            border-radius:12px;
+            box-shadow:0 8px 30px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align:center;
+            color:#333;
+            font-size:26px;
+            margin-bottom:20px;
+            font-weight:700;
+        }
+
+        /* Form */
+        form p { margin-bottom:15px; font-size:15px; }
+        button {
+            width:100%;
+            background:#667eea;
+            padding:12px;
+            border:none;
+            color:white;
+            font-size:16px;
+            border-radius:6px;
+            cursor:pointer;
+            font-weight:600;
+            transition:.3s;
+        }
+        button:hover { background:#5468d9; }
+
+        .note {
+            font-size:13px;
+            text-align:center;
+            color:#666;
+            margin-top:10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">⚡ SkillConnect</div>
+        <a href="{% url 'jobs:job_detail' job.pk %}">Back</a>
+    </nav>
+
+    <div class="box">
+        <h2>Apply for {{ job.title }}</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Submit Application</button>
+        </form>
+
+        <p class="note">Your profile details will be shared with the recruiter.</p>
+    </div>
+
+</body>
+</html>

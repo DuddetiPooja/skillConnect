@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Freelancer Dashboard | SkillConnect</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+        }
+
+        /* Navbar */
+        nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            position: sticky;
+            top: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        nav .logo { font-size: 22px; font-weight: 700; }
+        
+        .nav-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity .3s;
+        }
+        nav a:hover { opacity:.8; }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.25);
+            padding:8px 14px;
+            border-radius:6px;
+            font-weight:600;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 32px;
+            text-align: center;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 20px 0 10px;
+            color: #444;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.07);
+            transition: 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(102,126,234,0.25);
+        }
+
+        .job-title { font-size: 18px; font-weight: 600; color: #222; }
+        .meta { font-size:14px; color:#777; margin-top:5px; }
+        .desc { font-size:14px; color:#444; margin-top:10px; }
+
+        .apply-btn {
+            display:inline-block;
+            margin-top:12px;
+            background:#667eea;
+            padding:10px 18px;
+            color:white;
+            text-decoration:none;
+            border-radius:6px;
+            font-weight:600;
+            transition:.3s;
+        }
+        .apply-btn:hover { background:#5468d9; }
+
+        footer {
+            background:#333;
+            color:white;
+            padding:18px;
+            text-align:center;
+            margin-top:50px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <div class="logo">⚡ SkillConnect</div>
+
+    <div class="nav-right">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'jobs:freelancer_dashboard' %}">Jobs</a>
+        <a href="{% url 'accounts:profile' %}"><b>Profile</b></a>  
+        <a href="{% url 'accounts:logout' %}" class="logout-btn">Logout</a>
+    </div>
+</nav>
+
+{% if messages %}
+  {% for message in messages %}
+    <div style="
+        max-width:1000px;
+        margin:20px auto;
+        padding:14px 18px;
+        border-radius:6px;
+        font-weight:600;
+        background:#e6fffa;
+        color:#065f46;
+        border-left:5px solid #10b981;
+    ">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<div class="container">
+
+    <h1>
+        Welcome, {{ request.user.first_name|default:request.user.username }} 👋
+    </h1>
+    
+    <!-- AVAILABLE JOBS -->
+    <div class="section-title">Available Jobs</div>
+    {% for job in jobs %}
+    <div class="card">
+        <div class="job-title">{{ job.title }}</div>
+        <div class="meta">
+            Posted by <strong>{{ job.recruiter }}</strong> • 
+            {{ job.get_experience_level_display }} • 
+            ₹{{ job.pay_per_hour }}/hr
+        </div>
+        <div class="desc">{{ job.description|truncatechars:150 }}</div>
+        <a class="apply-btn" href="{% url 'jobs:job_detail' job.pk %}">
+            View / Apply
+        </a>
+    </div>
+    {% empty %}
+    <p>No jobs available right now.</p>
+    {% endfor %}
+
+    <!-- APPLICATIONS -->
+    <div class="section-title" style="margin-top:40px;">My Applications</div>
+    {% for a in applications %}
+    <div class="card" style="border-left:5px solid #764ba2;">
+        <div class="job-title">{{ a.job.title }}</div>
+        <div class="meta">Applied on {{ a.created_at|date:"M d, Y H:i" }}</div>
+        <div class="meta">
+            <strong>Status:</strong> {{ a.get_status_display }}
+        </div>
+    </div>
+    {% empty %}
+    <p class="meta">You have not applied yet.</p>
+    {% endfor %}
+
+</div>
+
+<footer>
+    © 2025 SkillConnect. All Rights Reserved.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login | SkillConnect</title>
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+
+  <form method="POST" class="auth">
+    {% csrf_token %}
+    <h2>Login</h2>
+
+    <!-- Email / Username -->
+    <input
+      type="text"
+      name="username_or_email"
+      placeholder="Email or Username"
+      required
+    >
+
+    <!-- Password -->
+    <input
+      type="password"
+      name="password"
+      placeholder="Password"
+      required
+    >
+
+    <button type="submit">Login</button>
+
+    <!-- EXTRA ACTIONS -->
+    <div style="margin-top:18px; display:flex; flex-direction:column; gap:10px;">
+      <a href="{% url 'home' %}" class="auth-link-btn">← Back to Home</a>
+      <a href="{% url 'accounts:register' %}">Create new account</a>
+    </div>
+  </form>
+
+</body>
+</html>
