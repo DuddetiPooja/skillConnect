@@ -1,59 +1,77 @@
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Edit Profile | SkillConnect</title>
+
     <link rel="stylesheet" href="{% static 'css/profile_edit.css' %}">
 </head>
 <body>
 
-<!-- ================= NAVBAR ================= -->
 <nav class="top-nav">
+
     <div class="logo">⚡ SkillConnect</div>
 
     <ul class="nav-links">
+
         <li><a href="{% url 'home' %}">Home</a></li>
 
         {% if user.user_type == 'recruiter' %}
-        <li><a href="{% url 'jobs:recruiter_dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'jobs:recruiter_dashboard' %}">Dashboard</a></li>
         {% else %}
-        <li><a href="{% url 'jobs:freelancer_dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'jobs:freelancer_dashboard' %}">Dashboard</a></li>
         {% endif %}
 
         <li><a href="{% url 'accounts:profile' %}">Profile</a></li>
-        <li><a href="{% url 'accounts:logout' %}" class="logout">Logout</a></li>
+
+        <li>
+            <a href="{% url 'accounts:logout' %}" class="logout">
+                Logout
+            </a>
+        </li>
+
     </ul>
+
 </nav>
-<!-- ========================================= -->
 
 <div class="edit-wrapper">
 
     <div class="edit-card">
 
-        <!-- PROFILE PREVIEW -->
         <div class="profile-preview">
+
             {% if user.profile_image %}
                 <img src="{{ user.profile_image.url }}" alt="Profile Image">
             {% else %}
-                <span>{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+                <img src="{% static 'images/freelancer.png' %}" alt="Profile">
             {% endif %}
+
         </div>
 
-        <h2>Edit Profile</h2>
-        <p class="subtext">Keep your profile updated</p>
+        <h2>Update Profile</h2>
+
+        <p class="subtext">
+            Keep your profile updated
+        </p>
 
         <form method="POST" enctype="multipart/form-data">
+
             {% csrf_token %}
 
             <div class="form-group">
                 <label>First Name</label>
-                <input type="text" name="first_name" value="{{ user.first_name }}">
+                <input type="text"
+                       name="first_name"
+                       value="{{ user.first_name }}">
             </div>
 
             <div class="form-group">
                 <label>Last Name</label>
-                <input type="text" name="last_name" value="{{ user.last_name }}">
+                <input type="text"
+                       name="last_name"
+                       value="{{ user.last_name }}">
             </div>
 
             <div class="form-group">
@@ -63,17 +81,23 @@
 
             <div class="form-group">
                 <label>Location</label>
-                <input type="text" name="location" value="{{ user.location }}">
+                <input type="text"
+                       name="location"
+                       value="{{ user.location }}">
             </div>
 
             <div class="form-group">
                 <label>Phone Number</label>
-                <input type="text" name="phone_number" value="{{ user.phone_number }}">
+                <input type="text"
+                       name="phone_number"
+                       value="{{ user.phone_number }}">
             </div>
 
             <div class="form-group">
-                <label>Skills (comma separated)</label>
-                <input type="text" name="skills" value="{{ user.skills }}">
+                <label>Skills</label>
+                <input type="text"
+                       name="skills"
+                       value="{{ user.skills }}">
             </div>
 
             <div class="form-group">
@@ -81,10 +105,14 @@
                 <input type="file" name="profile_image">
             </div>
 
-            <button type="submit" class="save-btn">Save Changes</button>
+            <button type="submit" class="save-btn">
+                Save Changes
+            </button>
+
         </form>
 
     </div>
+
 </div>
 
 </body>

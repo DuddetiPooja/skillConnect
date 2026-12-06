@@ -3,6 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.conf import settings
 from .models import Job, Application
+from django.core.mail import send_mail
+from django.views.decorators.http import require_POST
 from .forms import JobForm, ApplicationForm
 
 User = settings.AUTH_USER_MODEL
@@ -74,29 +76,95 @@ def create_job(request):
 # --------------------------
 # APPLY TO JOB
 # --------------------------
+# APPLY TO JOB
+# --------------------------
 @login_required
 def apply_job(request, pk):
+
     job = get_object_or_404(Job, pk=pk)
 
     if request.user.user_type == "recruiter":
-        messages.error(request, "Recruiters cannot apply to jobs.")
-        return redirect("jobs:job_detail", job_id=job.pk)
+        messages.error(
+            request,
+            "Recruiters cannot apply to jobs."
+        )
+        return redirect(
+            "jobs:job_detail",
+            job_id=job.pk
+        )
 
     if request.method == "POST":
+
+        # Prevent duplicate applications
+        if Application.objects.filter(
+            job=job,
+            freelancer=request.user
+        ).exists():
+
+            messages.warning(
+                request,
+                "You have already applied for this job."
+            )
+
+            return redirect(
+                "jobs:job_detail",
+                job_id=job.pk
+            )
+
         resume = request.FILES.get("resume")
 
         if resume:
+
             Application.objects.create(
                 job=job,
                 freelancer=request.user,
                 resume=resume
             )
-            messages.success(request, "Application submitted successfully!")
-            return redirect("jobs:freelancer_dashboard")
-        else:
-            messages.error(request, "Resume is required.")
 
-    return render(request, "jobs/apply_job.html", {"job": job})
+            messages.success(
+                request,
+                "Application submitted successfully!"
+            )
+
+            return redirect(
+                "jobs:freelancer_dashboard"
+            )
+
+        else:
+
+            messages.error(
+                request,
+                "Resume is required."
+            )
+
+    return render(
+        request,
+        "jobs/apply_job.html",
+        {"job": job}
+    )
+   # --------------------------
+# DELETE JOB
+# --------------------------
+@login_required
+def delete_job(request, job_id):
+
+    job = get_object_or_404(
+        Job,
+        id=job_id,
+        recruiter=request.user
+    )
+
+    job.delete()
+
+    messages.success(
+        request,
+        "Job deleted successfully."
+    )
+
+    return redirect(
+        "jobs:recruiter_dashboard"
+    )
+
 
 
 # --------------------------
@@ -110,25 +178,23 @@ def recruiter_dashboard(request):
 
     status_filter = request.GET.get("status", "all")
 
-    jobs = Job.objects.filter(recruiter=request.user)
-    applications = Application.objects.filter(job__recruiter=request.user)
+    jobs = Job.objects.filter(recruiter=request.user).order_by("-created_at")
+    all_applications = Application.objects.filter(job__recruiter=request.user)
 
+    applications = all_applications
     if status_filter != "all":
-        applications = applications.filter(status=status_filter)
+        applications = all_applications.filter(status=status_filter)
 
     context = {
+        "jobs": jobs,  # this was missing
         "posted_jobs": jobs.count(),
-        "total_applications": Application.objects.filter(
-            job__recruiter=request.user
-        ).count(),
-        "shortlisted": applications.filter(status="under_review").count(),
+        "total_applications": all_applications.count(),
+        "shortlisted": all_applications.filter(status="under_review").count(),
         "applications": applications,
         "status_filter": status_filter,
     }
 
     return render(request, "jobs/recruiter_dashboard.html", context)
-
-
 # --------------------------
 # FREELANCER DASHBOARD
 # --------------------------
@@ -165,20 +231,42 @@ def job_applicants(request, job_id):
 # Update Application Status
 #--------------------------
 @login_required
+@require_POST
 def update_application_status(request, app_id, status):
-    if request.user.user_type !="recruiter":
-        messages.error(request, "Only recruiters can update aplication status.")
-        return redirect("jobs:job_list")
-    application = get_object_or_404(Application, id=app_id)
-    if application.job.recruiter != request.user:
-        messages.error(request, "You are not authorized to update this application.")
-        return redirect("jobs:job_list")
-    if status not in dict(Application.STATUS_CHOICES):
+    application = get_object_or_404(
+        Application, id=app_id, job__recruiter=request.user
+    )
+    job = application.job
+
+    if status not in ("accepted", "rejected"):
         messages.error(request, "Invalid status.")
-        return redirect("jobs:job_list")
+        return redirect("jobs:job_applicants", job_id=job.id)
+
+    if application.status == status:
+        messages.info(request, f"Application is already {status}.")
+        return redirect("jobs:job_applicants", job_id=job.id)
 
     application.status = status
     application.save()
 
-    messages.success(request, "Application status updated successfully.")
-    return redirect("jobs:recruiter_dashboard")
+    person = application.freelancer
+    name = person.get_full_name() or person.username
+
+    if status == "accepted":
+        subject = f"Application accepted: {job.title}"
+        body = (f"Hi {name},\n\nGood news! Your application for {job.title} "
+                "has been accepted. We will contact you about the next steps."
+                "\n\nRegards,\nSkillConnect")
+    else:
+        subject = f"Application update: {job.title}"
+        body = (f"Hi {name},\n\nThank you for applying for {job.title}. "
+                "We will not be moving forward with your application."
+                "\n\nWe wish you the best.\nSkillConnect")
+
+    try:
+        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [person.email])
+        messages.success(request, f"Application {status} and email sent.")
+    except Exception as e:
+        messages.warning(request, f"Status saved, but email failed: {e}")
+
+    return redirect("jobs:job_applicants", job_id=job.id)

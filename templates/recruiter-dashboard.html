@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard | SkillConnect</title>
+    <link rel="stylesheet" href="{% static 'css/recruiter_dashboard.css' %}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="{% url 'home' %}" class="logo">⚡ SkillConnect</a>
+
+    <nav class="nav-links">
+        <a href="{% url 'accounts:profile' %}">Profile</a>
+        <a href="{% url 'jobs:post_job' %}">Post Job</a>
+        <a href="{% url 'accounts:logout' %}">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h1 class="welcome">Welcome Recruiter 👨‍💼</h1>
+
+    <h2 class="section-title">Jobs Posted by You</h2>
+
+    {% for job in jobs %}
+    <div class="job-card">
+        <h3>{{ job.title }}</h3>
+        <p class="meta">Experience: {{ job.experience_level }} • ₹{{ job.salary }}/hr</p>
+        <p class="meta">Posted on {{ job.created_at|date:"M d, Y" }}</p>
+        <p class="desc">{{ job.description|truncatewords:25 }}</p>
+
+        <div class="actions">
+            <a href="{% url 'jobs:job_detail' job.id %}" class="btn btn-purple">View Job</a>
+            <a href="{% url 'jobs:view_applicants' job.id %}" class="btn btn-yellow">View Applicants</a>
+        </div>
+    </div>
+    {% empty %}
+    <p class="empty">You haven't posted any jobs yet.</p>
+    {% endfor %}
+
+</main>
+
+</body>
+</html>

@@ -20,4 +20,12 @@ urlpatterns = [
         views.update_application_status,
         name='update_application_status'
     ),
+    path(
+    'job/<int:job_id>/delete/',
+    views.delete_job,
+    name='delete_job'
+),
+path("application/<int:app_id>/<str:status>/",
+     views.update_application_status,
+     name="update_application_status"),
 ]
