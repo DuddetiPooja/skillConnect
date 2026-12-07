@@ -70,15 +70,14 @@ WSGI_APPLICATION = "Skillconnect.wsgi.application"
 # Database
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": "Skillconnect",
-        "USER": "SkillConnect",
-        "PASSWORD": "Skillconnect@001",
-        "HOST": "localhost",
-        "PORT": "3306",
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "skillconnect_ofwl",
+        "USER": "skillconnect_user",
+        "PASSWORD": "Yvfc3qndIjQHT8RG8CxrtW4QGKXk8S3K",
+        "HOST": "dpg-dcbca4ojo6nc73e5atl0-a.oregon-postgres.render.com",
+        "PORT": "5432",
     }
 }
-
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
