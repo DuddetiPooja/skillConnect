@@ -147,18 +147,8 @@ https://skillconnect-c01m.onrender.com
 
 ---
 
-## Developer
-
-**Pooja Duddeti**
-
----
-
 ## Project Objective
 
 The main objective of SkillConnect is to provide a platform where recruiters can post job opportunities and freelancers can find suitable work based on their skills, making the hiring process efficient and user-friendly.
-
 ---
 
-## Interview Summary
-
-SkillConnect is a Django-based freelancing platform that connects recruiters and freelancers. Recruiters can post and manage jobs, while freelancers can browse opportunities and apply for suitable positions. The application includes authentication, dashboards, profile management, job applications, and database integration.
